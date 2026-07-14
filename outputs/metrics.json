@@ -1,0 +1,19 @@
+{
+  "note": "ALL DATA SIMULATED. Metrics describe the method on a physics-based simulator, not real tanks.",
+  "interpretation": {
+    "gradual": "The target case. Boil-off rate drifts up during insulation degradation BEFORE the tank empties, so the detector fires well ahead of the temperature alarm -- this is genuine prediction.",
+    "sudden": "Honest contrast. A sudden breach spikes the rate immediately, so the detector fires at onset -- this is early DETECTION (rate moves before temperature), not prediction. There is no precursor to predict. The lead over the temperature alarm comes only from watching rate instead of temperature."
+  },
+  "n_healthy": 200,
+  "n_gradual": 160,
+  "n_sudden": 195,
+  "false_alarm_rate_healthy": 0.0,
+  "gradual_detection_rate_before_critical": 1.0,
+  "gradual_pred_lead_h_median": 64.0,
+  "gradual_temp_lead_h_median": 0.0,
+  "gradual_gain_h_median": 63.5,
+  "gradual_gain_h_p25": 50.0,
+  "gradual_gain_h_p75": 79.25,
+  "sudden_pred_any_warning_rate": 1.0,
+  "sudden_pred_lead_h_median": 13.0
+}
