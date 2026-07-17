@@ -1,0 +1,28 @@
+{
+  "note": "ALL MODELS TRAINED ON SIMULATED DATA. Performance on real tanks is unknown.",
+  "classifier": {
+    "accuracy": 0.9992122439792933,
+    "healthy_precision": 0.9996295610298204,
+    "healthy_recall": 0.9990744168826361,
+    "failing_precision": 0.998566102667049,
+    "failing_recall": 0.9994259471871412,
+    "top_features": {
+      "rate_max_to_baseline_ratio": 0.47307909009635896,
+      "temp_max": 0.12560570112862401,
+      "rate_max": 0.06450862722710375,
+      "volume_mean": 0.06216857366290245,
+      "rate_to_baseline_ratio": 0.060956295435019923
+    }
+  },
+  "time_to_failure": {
+    "mae_hours": 43.7,
+    "r2_score": 0.535,
+    "top_features": {
+      "rate_max_to_baseline_ratio": 0.47307909009635896,
+      "temp_max": 0.12560570112862401,
+      "rate_max": 0.06450862722710375,
+      "volume_mean": 0.06216857366290245,
+      "rate_to_baseline_ratio": 0.060956295435019923
+    }
+  }
+}

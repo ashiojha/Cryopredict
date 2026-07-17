@@ -117,7 +117,36 @@ python calibrate.py          # check simulator vs real measurements
 python evaluate.py           # prints + writes outputs/metrics.json
 python plots.py              # writes example + gain-distribution PNGs
 python test_cryopredict.py   # tests: physics, detector, real-CSV loader
+python train.py              # train ML models (classifier + TTF)
 ```
+
+## ML models
+
+In addition to the rule-based drift detector, CryoPredict includes
+two ML models trained on simulated tank data:
+
+1. **Failure Classifier** (`ml_detector.FailureClassifier`) —
+   Random Forest binary classifier. Asks: "is this tank currently
+   healthy or failing?" Trained on sliding-window features extracted
+   from simulated telemetry. Achieves 99.9% accuracy on simulated
+   test data.
+
+2. **Time-to-Failure Predictor** (`ml_detector.TimeToFailurePredictor`)
+   — Gradient Boosted Regressor. Asks: "how many hours until this
+   tank hits critical temperature?" Trained only on failing-tank
+   windows. Achieves ~43.7 h MAE on simulated test data (R² = 0.535).
+
+Features are extracted by `features.py`, which computes rate
+statistics, trend slopes, acceleration, baseline ratios, and
+variance changes from sliding windows of hourly telemetry.
+
+**Honest caveat:** both models are trained entirely on simulated
+data. The classifier's near-perfect accuracy is expected — the
+simulator produces clean, well-separated classes. Real-world
+performance will be lower. The TTF predictor's modest R² reflects
+the genuine difficulty of predicting exact timing from noisy rate
+data. These models are designed to be retrained on real clinic
+data when available — same pipeline, different data source.
 
 ## Scope and limitations
 
@@ -125,9 +154,49 @@ python test_cryopredict.py   # tests: physics, detector, real-CSV loader
   not calibrated to a specific tank model.
 - Targets the **gradual** failure mode; sudden breaches need
   fast-detection hardware.
-- The detector is intentionally simple (per-tank robust baseline +
-  sustained-drift rule). A production version would fuse multiple
-  signals (weight, thermographic, refill cadence, tank age) and
-  learn baselines online across a fleet.
+- The rule-based detector is intentionally simple (per-tank robust
+  baseline + sustained-drift rule). The ML models extend this with
+  pattern recognition and time-to-failure estimation, but are also
+  trained on simulated data only.
+- ML classifier accuracy (99.9%) is on simulated data with clean
+  class separation; expect lower performance on real-world data.
 - Not a medical device; this is monitoring/reliability tooling that
   sits alongside existing alarms, not a clinical decision system.
+
+## Roadmap
+
+1. **Data preprocessor** — a standalone script that accepts
+   real clinic exports in whatever format they arrive (varying
+   column names, timestamps instead of hour offsets, pounds
+   instead of kg, irregular intervals, Excel/JSON) and
+   normalizes them into the exact CSV schema the loader
+   expects (`tank_id, hour, weight_kg`). Keeps the core
+   loader simple; new clinic formats only require changes
+   to the preprocessor, not the detection pipeline.
+
+2. **Online learning for real-time deployment** — replace
+   batch-trained models with continuously updating models
+   that learn as new data streams in. Enables adapting to
+   tank aging, seasonal evaporation changes, and
+   clinic-specific patterns without retraining from scratch.
+
+## References
+
+1. **Pomeroy KO**, Reed ML, LoManto B, Harris SG, Hazelrigg WB,
+   Kelk DA. "Cryostorage tank failures: temperature and volume
+   loss over time after induced failure by removal of insulative
+   vacuum." *J Assist Reprod Genet.* 2019 Nov;36(11):2271-2278.
+   DOI: [10.1007/s10815-019-01597-5](https://doi.org/10.1007/s10815-019-01597-5)
+   | [Free full text (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6885466/)
+   — Source for all tank specifications, evaporation rates, and
+   hours-to-critical values in `real_data.py` (Table 1 + Figs 2-6).
+
+2. **Michaelson ZP**, Bondalapati ST, Amrane S, Prosser RW,
+   Hill DM, Gaur P, Recio M, Travassos DE, Wolfkamp MD,
+   Sadowy S, Thomas C, Forman EJ, Williams Z. "Early detection
+   of cryostorage tank failure using a weight-based monitoring
+   system." *J Assist Reprod Genet.* 2019 Apr;36(4):655-660.
+   DOI: [10.1007/s10815-019-01402-3](https://doi.org/10.1007/s10815-019-01402-3)
+   | [Free full text (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6504988/)
+   — Source for intact-tank 10% loss timing (~4.2-4.9 days) and
+   weight-alarm lead time (~18 h) referenced in `real_data.py`.
